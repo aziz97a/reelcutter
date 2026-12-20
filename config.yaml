@@ -1,0 +1,107 @@
+# ReelCutter configuration.
+# Every value can be overridden with CLI flags (see `python main.py --help`).
+# Paths may be absolute or relative to the project root (the folder of main.py).
+
+paths:
+  work_dir: work            # per-video cache: work/<video_id>/
+  output_dir: output        # final reels: output/<video_title>/
+
+download:
+  # null = best video up to 1080p + best audio, merged into mp4.
+  # Set a yt-dlp format string here only if you need a custom selection.
+  format: null
+  max_height: 1080
+  # Only needed if YouTube asks you to "sign in to confirm you're not a bot".
+  cookies_from_browser: null   # e.g. "chrome", "firefox", "edge" (or "chrome:Default")
+  cookies_file: null           # path to a Netscape-format cookies.txt
+
+transcribe:
+  model: small                 # tiny | base | small | medium | large-v3 | distil-large-v3
+  language: null               # null = auto-detect; or a code like "en", "ar"
+  device: cuda                 # cuda (falls back to cpu int8 automatically) | cpu
+  compute_type: int8_float16   # precision used on CUDA
+  cpu_compute_type: int8       # precision used after the CPU fallback
+  beam_size: 5
+  vad_filter: true
+  cpu_threads: 0               # 0 = let CTranslate2 choose (i5-9300H has 4 cores / 8 threads)
+  download_root: null          # optional custom cache folder for Whisper models
+
+segments:
+  min_len: 30                  # minimum candidate window length in seconds
+  max_len: 90                  # maximum candidate window length in seconds
+  target_len: 60               # preferred window length (clamped to min_len..max_len)
+  stride: 10                   # new candidate window every N seconds of speech
+  pause_threshold: 0.7         # pause (seconds) that ends a sentence even without punctuation
+
+scoring:
+  llm_model: gemma4:e2b-it-q4_K_M   # or qwen3.5:latest (slower, higher quality)
+  ollama_url: http://localhost:11434
+  max_llm_candidates: 60       # pre-filter so only this many windows are sent to the LLM
+  llm_temperature: 0.1         # keep between 0.0 and 0.2
+  llm_timeout: 180             # seconds to wait for one LLM answer
+  llm_max_retries: 2           # extra attempts when the model returns invalid JSON
+  llm_num_ctx: 4096            # context window (a 90 s candidate is ~300 tokens)
+  llm_max_tokens: 220          # max generated tokens for the JSON answer
+  min_speech_density: 0.35     # windows with less speech than this are not sent to the LLM
+  max_title_words: 8           # clip title length limit
+  max_clips: 8                 # maximum number of clips to keep
+  min_score: 0.45              # clips below this final score are dropped
+  min_gap_seconds: 60          # selected clips must stay at least this far apart
+  weights:
+    llm: 0.5
+    heatmap: 0.3
+    audio: 0.2
+  llm_weights:                 # how the four LLM sub-scores combine into one LLM score
+    hook: 0.35
+    standalone: 0.25
+    emotion_or_value: 0.25
+    ending: 0.15
+
+review:
+  enabled: true                # set to false or use --no-review to skip the approval step
+
+cut:
+  preset: veryfast             # x264 preset for the frame-accurate intermediate cuts
+  crf: 16                      # intermediate quality (higher than the final render to limit generation loss)
+  audio_bitrate: 192k
+
+reframe:
+  mode: auto                   # auto | face_crop | center_crop | blur_bg
+  face_detect_every: 5         # run face detection on every Nth frame
+  smoothing_alpha: 0.15        # EMA smoothing of the crop center (lower = smoother)
+  no_face_grace_seconds: 1.5   # switch to blur_bg after this long without a face
+  width: 1080                  # output width (even, vertical 9:16 by default)
+  height: 1920                 # output height (even)
+  score_threshold: 0.6         # YuNet face confidence threshold (0.01-1.0)
+  detect_max_width: 960        # frames are downscaled to this width for face detection
+  model_path: null             # null = auto-download YuNet ONNX into <work_dir>/models/
+  preset: veryfast             # x264 preset for the reframed intermediate clips
+  crf: 16                      # intermediate quality (same idea as cut.crf)
+
+captions:
+  enabled: true                # set to false or use --no-captions to disable burned-in captions
+  font: Arial                  # Latin font
+  arabic_font: Segoe UI        # font used for Arabic (must support Arabic shaping)
+  font_size: 72
+  words_per_line: 3            # 2-4 words per caption line
+  max_line_chars: 24           # hard cap for long words per line
+  primary_color: "&H00FFFFFF"  # ASS colour (&HAABBGGRR): white
+  highlight_color: "&H0000D7FF"  # amber highlight for the currently spoken word
+  outline_color: "&H00000000"  # black outline
+  outline: 5
+  shadow: 0
+  margin_v: 360                # distance from the bottom (safe from app UI overlays)
+  margin_h: 70
+  uppercase: false
+
+render:
+  encoder: auto                # auto (nvenc, fallback libx264) | nvenc | libx264
+  nvenc_preset: p5
+  nvenc_cq: 23
+  x264_preset: veryfast
+  x264_crf: 21
+  audio_bitrate: 128k
+  hook_overlay: false          # burn the clip title into the first 2.5 seconds
+  hook_seconds: 2.5
+  pad_start: 0.2               # extra seconds cut before the clip start
+  pad_end: 0.2                 # extra seconds cut after the clip end
