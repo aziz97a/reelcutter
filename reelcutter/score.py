@@ -22,6 +22,8 @@ Cache files in ``work/<video_id>/``::
 
 from __future__ import annotations
 
+from .progress import report
+
 import logging
 import re
 import time
@@ -615,7 +617,7 @@ def score(
 
         def _run_pending(task_id: Any) -> None:
             nonlocal calls
-            for cand, key in pending:
+            for number, (cand, key) in enumerate(pending, 1):
                 cid = str(cand["id"])
                 started = time.monotonic()
                 try:
@@ -659,6 +661,7 @@ def score(
                         "reused": False,
                     }
                 finally:
+                    report(number, len(pending))
                     if task_id is not None:
                         progress.advance(task_id, 1.0)
 
@@ -765,6 +768,7 @@ def score(
             "llm_requests": calls,
             "llm_failed": failed,
             "scored_count": len(scored),
+            "best_score": max((c["score"] for c in scored), default=None),
             "above_min_score": above_min,
             "selected_count": len(selected),
             "heatmap_available": bool(heatmap),

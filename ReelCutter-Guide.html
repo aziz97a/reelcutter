@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReelCutter Studio • Illustrated user guide</title>
+<style>
+:root{--paper:#f7f7f0;--ink:#142d29;--mint:#c5fa83;--line:#ced8cc;--muted:#4b635e;--green:#24664f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "Segoe UI",Arial,sans-serif}
+a{color:var(--green);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+button,input,select{font:inherit;color:inherit}button,select,input[type=range]{cursor:pointer}
+:focus-visible{outline:3px solid #ee8b52;outline-offset:3px}
+.wrap{width:min(1180px,92%);margin:auto}
+header,.bar,.brand,.tools,.examples{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding:23px 0}.brand{font-size:22px;font-weight:750;letter-spacing:-1px;gap:10px;text-decoration:none;color:inherit}
+.logo{background:var(--ink);width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.label,small,nav span,.num{font:700 12px/1.45 Consolas,monospace;letter-spacing:1.4px;text-transform:uppercase}
+.tools{gap:10px}.pill,button{display:inline-block;background:none;border:1px solid var(--line);border-radius:30px;padding:9px 17px;text-decoration:none;font-weight:600;font-size:14px}
+.pill{background:var(--ink);color:white;border-color:var(--ink)}button:hover{background:#e1ebdf}
+.hero{background:#102f2b;color:white;display:grid;grid-template-columns:1fr 1.03fr;align-items:center;gap:5%;padding:clamp(26px,5vw,68px);border-radius:26px}
+.hero .label,.hero a{color:var(--mint)}.hero p{color:#ccddd4;max-width:42ch;margin:20px 0}
+h1,h2,h3,p{margin:0}h1,h2{font:normal clamp(46px,5.4vw,78px)/1 Georgia,serif;letter-spacing:-.05em}
+h1{margin-top:16px}h1 i{color:var(--mint)}.hero a{font-weight:650}
+figure{margin:0;min-width:0}svg{display:block;width:100%;border-radius:14px}
+figcaption{margin-top:14px;font-size:14px;color:#e4eee7}
+input[type=range]{display:block;width:100%;margin:11px 0 0;accent-color:var(--mint)}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(30px,7vw,110px);padding:60px 3%}
+nav{position:sticky;top:30px;align-self:start;display:grid;gap:6px}nav .label{margin-bottom:12px;color:var(--muted)}
+nav a{display:block;text-decoration:none;color:var(--ink);padding:9px 12px;border-radius:8px;font-weight:600;font-size:15px}
+nav span{color:var(--green);margin-right:10px}nav a:hover,nav a.active{background:#dff2ce}
+section{scroll-margin-top:28px;padding-bottom:44px;margin-bottom:42px;border-bottom:1px solid var(--line)}
+section:last-child{margin:0;border:none;padding:0}
+h2{font-size:clamp(34px,4.2vw,52px);margin:9px 0 18px}
+section>.label{color:var(--green)}section p,dd,li{color:var(--muted)}strong,dt{color:var(--ink)}
+ol{list-style:none;padding:0;counter-reset:step;margin:26px 0 0}
+li{position:relative;padding:0 0 23px 48px;counter-increment:step}
+li:before{content:counter(step);position:absolute;left:0;top:1px;display:grid;place-items:center;background:#e1f2d2;color:var(--ink);width:32px;height:32px;font-weight:bold;border-radius:50%}
+li strong:first-child{display:block;font-size:18px}
+aside{border-left:3px solid #57996d;background:#e9efe3;padding:16px 20px;color:#29473b;border-radius:0 10px 10px 0}
+code{font: .92em Consolas,monospace;background:#e5eadf;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+dl{margin:18px 0 0}dl div{display:grid;grid-template-columns:31% 1fr;border-top:1px solid var(--line);gap:16px;padding:16px 0}
+dt{font-weight:700}dd{margin:0}h3{margin-top:28px;font-size:21px;letter-spacing:-.5px}
+.examples{background:var(--ink);color:white;border-radius:14px;margin:20px 0;padding:28px;flex-wrap:wrap}
+.examples select{background:#294844;color:white;border:1px solid #7f978b;border-radius:7px;padding:8px}
+#sample{font:bold 26px Arial;text-align:center;flex:1;min-width:180px}mark{background:none;color:#ffd700}
+.neon mark{color:#63ffb0}.minimal mark{color:#8ae2ff}.punch mark{color:#ff5c84;text-decoration:underline}
+#sample.neon{font-family:"Arial Black",Arial,sans-serif}#sample.minimal{font:23px Calibri,sans-serif}#sample.punch{font:31px Impact,sans-serif;text-transform:uppercase}
+.timeline{border-radius:15px;padding:24px;background:var(--ink);color:white;margin-top:24px}
+.track{height:48px;background:repeating-linear-gradient(90deg,#5e7d70 0 2px,transparent 2px 7px);margin:16px 0;position:relative}
+.track div{height:100%;position:absolute;left:20%;width:60%;border-inline:4px solid var(--mint);background:#b6f77c55}
+.track div:before,.track div:after{content:"";position:absolute;top:0;bottom:0;width:10px;background:var(--mint);border-radius:4px}
+.track div:before{left:-5px}.track div:after{right:-5px}
+.timeline .bar{flex-wrap:wrap}.timeline label{flex:1;min-width:120px;font-size:14px}.timeline output{color:var(--mint);font-weight:700}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+summary{cursor:pointer;font-weight:650}details p{padding-top:10px}
+#search{width:100%;background:white;border:1px solid #93a99c;border-radius:12px;padding:14px 18px;margin-bottom:10px}
+#matches{display:grid;gap:6px;margin-bottom:28px}#matches a{padding:10px 14px;background:#e8f0e2;border-radius:8px;text-decoration:none}
+#matches:empty{display:none}dl div:target{background:#e0f6cb;outline:8px solid #e0f6cb;scroll-margin-top:60px}
+footer{padding:24px 0 45px;border-top:1px solid var(--line);font-size:14px}
+@media(max-width:850px){.hero,.layout{grid-template-columns:1fr}.hero{gap:30px}.layout{padding:28px 0;gap:24px}nav{position:static;display:flex;flex-wrap:wrap}nav .label{display:none}nav a{padding:6px}figure{width:min(100%,520px)}}
+@media(max-width:540px){.tools button{display:none}header{gap:6px}.brand{font-size:18px}.pill{padding:7px 10px;font-size:13px}dl div{grid-template-columns:1fr;gap:4px}.hero{padding:24px}h1{font-size:44px}.examples{justify-content:center}.bar{flex-wrap:wrap}nav span{display:none}}
+@media print{.tools,nav,#search,#matches,.hero a,input[type=range],footer a{display:none}.layout,.hero{display:block;padding:10px 0}.hero,.hero p,.hero .label,h1 i,.timeline,.timeline output,.examples,.examples select,mark{color:black;background:white}figure{display:none}section{margin:14px 0;padding-bottom:15px}h2{font-size:30px}dl div,li,details,aside{break-inside:avoid}body{font-size:11pt}h2,h3{break-after:avoid}}
+</style>
+</head>
+<body id="top">
+<div class="wrap">
+<header><a class="brand" href="#top"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 8h17L8 25zM25 12v13H12z" fill="#c5fa83"/></svg></span>ReelCutter</a>
+<div class="tools"><button id="print">Print guide</button><a class="pill" href="http://127.0.0.1:8765/" target="_blank" rel="noopener">Open Studio ↗</a></div></header>
+<div class="hero"><div><div class="label">Studio &nbsp; / &nbsp; User guide</div>
+<h1>Your first<br><i>vertical reel.</i></h1>
+<p>Start with a long video. Find a moment worth sharing, fine-tune its framing and captions, then save a 9:16 MP4.</p>
+<a href="#start">Follow the walkthrough ↓</a></div>
+<figure>
+<svg viewBox="0 0 640 360" role="img" aria-label="An illustrated alpine lake with a movable vertical crop showing the part that will be kept">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#79b7b6"/><stop offset="1" stop-color="#ffe6ac"/></linearGradient>
+<linearGradient id="lake" x2="0" y2="1"><stop stop-color="#88d2ba"/><stop offset="1" stop-color="#286f68"/></linearGradient>
+<path id="tree" d="M0 0l-13 35h6l-12 23h15v12h8V58h15L7 35h6z"/>
+</defs>
+<rect width="640" height="220" fill="url(#sky)"/>
+<circle cx="330" cy="88" r="49" fill="#ffeaaf"/>
+<path fill="#819e90" d="M0 110L57 49l106 88 80-49 67 66 88-61 65 41 83-85 94 88v98H0Z"/>
+<path fill="#457d70" d="M0 81l78 57 74-94 141 131 55-19 91-88 78 82 123-84v158H0z"/>
+<path fill="#f5efcf" d="M98 112l54-68 76 71-57-33-8 14-16-20zM395 111l44-43 41 43-37-22-9 11-7-8z"/>
+<path fill="#245d55" d="M0 128q97-8 170 43t165 21q240-35 305-85v115H0Z"/>
+<rect y="211" width="640" height="149" fill="url(#lake)"/>
+<path d="M297 217h69m-91 10h57m-21 13h60m-78 14h54m-71 18h44m-11 18h48" stroke="#f4e7ae" stroke-width="4" stroke-linecap="round"/>
+<path fill="#173f36" d="M0 188l244 54L0 277zm640-5L438 223l202 40z"/>
+<g fill="#163f37"><use href="#tree" x="92" y="153"/><use href="#tree" x="127" y="163"/><use href="#tree" x="553" y="153"/><use href="#tree" x="513" y="163"/></g>
+<path fill="#ef784b" d="M279 267q48 8 96-2l-17 15h-59z"/><path stroke="#213a33" stroke-width="4" d="M313 242l38 41"/>
+<circle cx="327" cy="240" r="7" fill="#172f2e"/><path d="M316 269l5-22h12l7 22z" fill="#f2b455"/>
+<path fill="#103c35" d="M0 287l264 73H0zm640-2l-243 75h243z"/>
+<g fill="#0f332e"><use href="#tree" transform="translate(45 127) scale(3)"/><use href="#tree" transform="translate(591 135) scale(2.8)"/><use href="#tree" transform="translate(522 210) scale(2)"/><use href="#tree" transform="translate(142 213) scale(2)"/></g>
+<g id="frame" transform="translate(218.75 0)"><path fill="#092423" opacity=".66" d="M-640 0H0V360H-640ZM202.5 0H843V360H202.5Z"/>
+<rect x="2" y="2" width="198.5" height="356" stroke="#c5fa83" stroke-width="4" fill="none"/>
+<rect x="15" y="15" width="66" height="31" rx="6" fill="#102f2b"/><text x="48" y="37" text-anchor="middle" fill="#c5fa83" font-family="monospace" font-size="18">9:16</text></g>
+</svg>
+<figcaption><label class="bar" for="crop">Try a fixed crop <output id="pos">50%</output></label>
+<input id="crop" type="range" min="0" max="100" value="50">Move the slider to see what stays inside the frame.</figcaption>
+</figure></div>
+<div class="layout">
+<nav aria-label="Chapters"><div class="label">In this guide</div>
+<a href="#start"><span>01</span>First export</a><a href="#batch"><span>02</span>Import</a><a href="#style"><span>03</span>Framing &amp; style</a><a href="#edit"><span>04</span>Clip editor</a><a href="#queue"><span>05</span>Queue &amp; save</a><a href="#help"><span>06</span>Troubleshooting</a></nav>
+<main>
+<label for="search" class="label">Find a control</label>
+<input type="search" id="search" placeholder="Search for Set start, Fast mode, Save MP4…" autocomplete="off">
+<div id="matches" aria-live="polite"></div>
+<section id="start"><div class="label">01 / Quick start</div><h2>Make your first export</h2>
+<p>For a first run, choose a two-minute or longer video with clear speech. A local MP4 lets you try the entire workflow without waiting for YouTube.</p>
+<ol>
+<li><strong>Launch ReelCutter.</strong>Double-click <code>Start Studio.cmd</code> in your project folder. Leave its terminal open. Once the server starts, the browser opens automatically. The <b>Open Studio</b> link above opens the default address if you need another tab.</li>
+<li><strong>Bring in one video.</strong>In <b>New batch</b>, click <b>Choose videos</b> and pick your file. Alternatively, paste a YouTube URL in the links box.</li>
+<li><strong>Keep the defaults for your first try.</strong>Use <b>Auto tracking</b>, <b>Config · classic</b> and <b>Captions</b>. Leave <b>Opening title</b> and <b>Fast mode</b> off.</li>
+<li><strong>Click Add to queue →.</strong>Studio transcribes speech, scores possible highlights, selects clips and renders them one at a time. Watch the stage beside your video in the <b>Render queue</b>.</li>
+<li><strong>Watch and save.</strong>When the job says <b>Done</b>, click the ▶ filename, play the preview, then click <b>Save MP4 ↓</b>. For a different cut, open <a href="#edit">Clip editor</a>.</li>
+</ol>
+<aside><strong>First time on this computer?</strong> Follow the <a href="README.md">Windows setup in README.md</a> for Python, FFmpeg and Ollama. Initial model downloads and YouTube imports need internet access. Processing runs locally.</aside>
+</section>
+<section id="batch"><div class="label">02 / Import</div><h2>Build a batch</h2>
+<p>One batch shares the style settings you choose. To give two videos different looks, submit them separately.</p>
+<dl>
+<div><dt>New batch</dt><dd>Opens the import view. Use this tab to add new sources while the existing queue continues.</dd></div>
+<div><dt>Choose videos</dt><dd>Opens a file picker. Select several files with Ctrl or Shift, or drop files directly on the upload area. Supported extensions are MP4, MOV, MKV, WebM, AVI and M4V. Each file can be up to 32 GiB.</dd></div>
+<div><dt>YouTube links</dt><dd>Paste one complete YouTube or youtu.be link on each line. When you include files too, Studio queues the links first, in the order entered.</dd></div>
+<div><dt>Add to queue →</dt><dd>Submits each source as a separate job with the current settings. Local files are copied into Studio storage. Keep the tab open until the queue confirmation appears. Studio automatically approves the ranked clips.</dd></div>
+<div><dt>● Local / Offline</dt><dd>The status at the top shows whether this tab can reach the local server. It does not check Ollama or guarantee a successful export.</dd></div>
+</dl>
+</section>
+<section id="style"><div class="label">03 / Style</div><h2>Choose what viewers see</h2>
+<p>The <strong>Framing</strong> menu controls how a wide source fits a vertical screen. The same menu appears in both tabs.</p>
+<dl>
+<div><dt>Auto tracking</dt><dd>Follows the main face. After a stretch without a face, it shows the full picture over a blurred background. Try this for interviews with occasional slides.</dd></div>
+<div><dt>Face crop</dt><dd>Keeps a cropped view even when a face disappears. Useful when you want a consistent full-height shot of a presenter.</dd></div>
+<div><dt>Fixed crop</dt><dd>Locks the frame in one place. Choose it to reveal <strong>Crop position</strong>. In the editor, a green outline shows the area that will remain.</dd></div>
+<div><dt>Crop position</dt><dd>Slide from 0% (left) to 100% (right) on wide video. On very tall footage the same slider moves from top to bottom. At 50% the crop is centered. <a href="#top">Try the example above</a>.</dd></div>
+<div><dt>Blur background</dt><dd>Preserves the whole picture over a blurred copy. Choose this for slide decks, screen recordings or people standing far apart.</dd></div>
+</dl>
+<h3>Caption preset</h3>
+<p>Try the menu below. These samples illustrate the defaults. The rendered MP4 shows the actual fonts and word timing.</p>
+<div class="examples"><select id="preset" aria-label="Example caption preset"><option value="classic">Config · classic</option><option value="neon">Neon · green</option><option value="minimal">Minimal · ice</option><option value="punch">Punch · coral</option></select><div id="sample">Find <mark>your</mark> moment</div></div>
+<dl>
+<div><dt>Config · classic</dt><dd>Uses your configured style. The default displays up to three bold words with a black outline and an amber highlight on the spoken word.</dd></div>
+<div><dt>Neon · green</dt><dd>Uses a bright green highlight, Arial Black for Latin text and a thicker outline.</dd></div>
+<div><dt>Minimal · ice</dt><dd>Uses smaller Calibri text, lighter outlines and an ice-blue highlight. Fits up to four words per group.</dd></div>
+<div><dt>Punch · coral</dt><dd>Shows up to two words per group in large uppercase Impact for Latin text. The active word turns coral and gets an underline.</dd></div>
+<div><dt>Captions</dt><dd>Burns the timed text into the video. Uncheck it to hide the style sample and export without speech captions. Arabic uses the configured Arabic font, normally Segoe UI.</dd></div>
+<div><dt>Caption size</dt><dd>With Captions enabled, drag the slider below Caption preset from 24 to 160. The sample changes as you drag. This resizes spoken words independently of the opening title.</dd></div>
+<div><dt>Use preset size</dt><dd>Removes the manual caption size so changing the preset also changes the size again.</dd></div>
+<div><dt>Opening title</dt><dd>Shows the clip title near the top for the first 2.5 seconds by default. Works even with Captions off. Change the wording in the editor.</dd></div>
+<div><dt>Opening title size</dt><dd>Enable Opening title in either tab to reveal a slider. Move it from 24 to 160 to resize the title without changing the spoken captions. The preview uses the clip title in the editor. Try a smaller size for long titles.</dd></div>
+<div><dt>Use default</dt><dd>Restores the configured title size. If you have not specified a size in the configuration, the title follows the caption preset again.</dd></div>
+<div><dt>Fast mode</dt><dd>Limits new scoring to 16 candidates, checks faces less frequently and uses faster intermediate encoding. Temporary files can be larger. Leave it off for rapid movement or when you want a broader search for highlights.</dd></div>
+</dl>
+</section>
+<section id="edit"><div class="label">04 / Fine cut</div><h2>Refine a clip</h2>
+<p>Suppose the speaker starts a sentence at 12 seconds and finishes at 48. Those numbers refer to the original video. The resulting reel lasts 36 seconds.</p>
+<div class="timeline">
+<div class="bar"><span class="label">Practice trim &nbsp; / &nbsp; 60 s source</span><output id="duration" aria-live="polite">36 s selected</output></div>
+<div class="track"><div id="selection"></div></div>
+<div class="bar"><label>Start · <output id="fromTime">12 s</output><input id="from" type="range" min="0" max="59" value="12"></label>
+<label>End · <output id="toTime">48 s</output><input id="to" type="range" min="1" max="60" value="48"></label></div>
+</div>
+<p style="margin-top:12px">Move either slider to practice. All examples on this page stay in the guide and leave Studio unchanged.</p>
+<dl>
+<div><dt>Clip editor</dt><dd>Loads approved selections from Studio and the command line. Open this tab after your first batch to edit an existing selection without repeating transcription or scoring.</dd></div>
+<div><dt>Video</dt><dd>Pick the original video from the library. Studio needs the original file to preview and cut it.</dd></div>
+<div><dt>Approved clip</dt><dd>Choose a numbered moment. Studio loads its title, times and caption words, then seeks to the start. Queue your changes before choosing another clip.</dd></div>
+<div><dt>Player controls</dt><dd>Use ▶ to play, Ⅱ to pause, or drag the timeline to seek. The speaker controls mute and volume. Full screen enlarges the video. Extra controls vary by browser. Volume changes affect playback only.</dd></div>
+<div><dt>Start · seconds</dt><dd>Type the first source timestamp to keep. Decimal values such as 12.35 work. The displayed caption words update when you finish editing the field.</dd></div>
+<div><dt>End · seconds</dt><dd>Type the stopping point. Keep at least one second between the two times and stay within the original video.</dd></div>
+<div><dt>Set start</dt><dd>Pause on the first frame you want, then press this button to copy the current player time into Start.</dd></div>
+<div><dt>Set end</dt><dd>Pause just after the final word or action, then press this button to copy the player time into End.</dd></div>
+<div><dt>Play selection</dt><dd>Jumps to Start and plays the original video until End. Listen for clipped words. Check the finished render separately for tracking and subtitles.</dd></div>
+<div><dt>Clip title</dt><dd>Rename your export and its optional opening title. Leave the field blank to reuse the approved title.</dd></div>
+<div><dt>Caption words</dt><dd>Click a word to pause and seek to its timestamp. Type a correction or clear the field to hide that word. The original timing and audio stay the same.</dd></div>
+<div><dt>Queue edited reel →</dt><dd>Submits just this selection with your corrections, framing and style. Studio cuts the chosen range without extra padding and saves the new export separately.</dd></div>
+</dl>
+<aside><strong>Before switching clips or refreshing, queue the edit.</strong> Unsubmitted changes can be lost. The original transcript and approvals remain available.</aside>
+</section>
+<section id="queue"><div class="label">05 / Export</div><h2>Follow the queue</h2>
+<p>The newest submission appears first on screen. The worker runs one job at a time in submission order. The active count includes both waiting and running jobs.</p>
+<dl>
+<div><dt>Queued · Cancel</dt><dd>Cancel removes a waiting job from processing. Its entry stays visible as Cancelled so you can retry it later.</dd></div>
+<div><dt>Running · progress bar</dt><dd>Shows the stage and estimated percentage of the entire job. Long clips can hold the bar steady during encoding. Reusing cached work may advance it several steps at once. Only a finished export reaches 100%. You can add another job while you wait.</dd></div>
+<div><dt>No matches</dt><dd>If all scores fall below your minimum, click <strong>Render up to 3 best without cutoff</strong> to use the strongest available moments for this job only. Studio keeps the spacing rule and your configured clip limit. Choose Retry instead to apply the usual cutoff again.</dd></div>
+<div><dt>Failed · Retry</dt><dd>Read the error below the job, correct the cause, then click Retry to queue the same settings again. If you need different settings, submit a new job.</dd></div>
+<div><dt>Interrupted · Retry</dt><dd>A job was running when the server stopped. Restart Studio and click Retry for that job. Waiting jobs resume automatically.</dd></div>
+<div><dt>Done · ▶ filename</dt><dd>Click any completed filename to open its preview window. Use the player's play button to watch. One video may produce several files.</dd></div>
+<div><dt>Edit reel</dt><dd>Next to a finished file or in its preview, click Edit reel to reopen that version with its saved times, words and style. The editor plays the original source so the previous captions are not burned in twice. Keep the original source and project files available.</dd></div>
+<div><dt>Render new version</dt><dd>Creates a separate MP4 and keeps the previous export. Use Edit reel on either file to make another version.</dd></div>
+<div><dt>Save MP4 ↓</dt><dd>Asks the browser to download a copy of that preview. Check Downloads or the folder you chose. Studio already keeps the rendered original.</dd></div>
+<div><dt>Close</dt><dd>Stops preview playback and returns to the queue. The export stays on disk.</dd></div>
+</dl>
+<aside><strong>Where are my files?</strong> Each submission has a folder in <code>output/studio</code>. Uploaded copies, intermediate files, queue history and edits live under <code>work/studio</code>. Keep these folders available to reuse your projects.</aside>
+</section>
+<section id="help"><div class="label">06 / Help</div><h2>When something stalls</h2>
+<details><summary>Open Studio shows a connection error</summary><p>Start <code>Start Studio.cmd</code> and leave the terminal running. The guide links to port 8765. If you changed <code>studio.port</code>, open the address printed by the launcher instead. Use one Studio instance at a time.</p></details>
+<details><summary>Preflight failed</summary><p>Check the launcher window for the failed row. Run <code>python main.py preflight</code> in the activated project environment. Make sure FFmpeg and FFprobe are on PATH. For new batches, start Ollama and check the configured model with <code>ollama list</code>. Then choose Retry.</p></details>
+<details><summary>No highlights or no clips in the editor</summary><p>Try a longer recording with clear speech. Default candidates need at least 30 seconds and a complete sentence boundary. Check the job for an error, then reopen Clip editor after the selection is ready.</p></details>
+<details><summary>The source preview is blank</summary><p>Some browser codecs cannot play every supported source file. You can still enter timestamps and queue an export. Check the final H.264 MP4 in the preview window.</p></details>
+<details><summary>Captions look wrong or cover the subject</summary><p>Correct individual words in the editor or choose Minimal for smaller text. For Arabic, check that Segoe UI or your chosen Arabic font is installed. To change vertical placement, adjust <code>captions.margin_v</code> in <code>config.yaml</code> and restart Studio after jobs finish.</p></details>
+<details><summary>How do I stop Studio safely?</summary><p>Wait until the active count is zero, then press Ctrl+C in the launcher terminal. Closing a browser tab alone leaves the server running.</p></details>
+</section>
+</main></div>
+<footer class="bar"><span>ReelCutter Studio &nbsp; / &nbsp; Offline user guide</span><a href="#top">Back to top ↑</a></footer>
+</div>
+<script>
+const byId = id => document.getElementById(id);
+byId('crop').oninput = function(){
+  byId('frame').setAttribute('transform','translate(' + this.value * 4.375 + ' 0)');
+  byId('pos').value = this.value + '%';
+};
+byId('preset').onchange = function(){
+  const sample=byId('sample');
+  sample.className=this.value;
+  sample.innerHTML=this.value==='punch'?'Your <mark>moment</mark>':'Find <mark>your</mark> moment';
+};
+const from=byId('from'),to=byId('to');
+from.oninput=to.oninput=function(){
+  if (+from.value>=+to.value) {
+    if (this===from) from.value=+to.value-1;
+    else to.value=+from.value+1;
+  }
+  const duration=to.value-from.value;
+  byId('fromTime').value=from.value+' s';
+  byId('toTime').value=to.value+' s';
+  byId('duration').value=duration+' s selected';
+  byId('selection').style.left=from.value/60*100+'%';
+  byId('selection').style.width=duration/60*100+'%';
+};
+const list=[...document.querySelectorAll('dl div')];
+list.forEach(row=>{
+  row.id='control-'+row.firstElementChild.textContent.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
+});
+byId('search').oninput=function(){
+  const q=this.value.toLowerCase().trim(), results=byId('matches');
+  results.replaceChildren();
+  if(!q)return;
+  const rows=list.filter(row=>q.split(/\s+/).every(term=>row.innerText.toLowerCase().includes(term)));
+  rows.sort((a,b)=>Number(b.firstElementChild.textContent.toLowerCase().includes(q))-Number(a.firstElementChild.textContent.toLowerCase().includes(q)));
+  for(const row of rows){
+    const a=document.createElement('a');
+    a.href='#'+row.id;
+    a.textContent=row.firstElementChild.textContent+'  ·  '+row.closest('section').querySelector('h2').textContent;
+    results.append(a);
+  }
+  if(!rows.length)results.textContent='No matching controls. Try “crop”, “caption” or “queue”.';
+};
+const links=[...document.querySelectorAll('nav a')];
+function highlight(){
+  let current=links[0];
+  for(const link of links)if(document.querySelector(link.hash).getBoundingClientRect().top<130)current=link;
+  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-3)current=links.at(-1);
+  links.forEach(link=>link.classList.toggle('active',link===current));
+}
+window.addEventListener('scroll',highlight,{passive:true});
+highlight();
+byId('print').onclick=()=>window.print();
+let closed=[];
+window.addEventListener('beforeprint',()=>{
+  closed=[...document.querySelectorAll('details:not([open])')];
+  closed.forEach(d=>d.open=true);
+});
+window.addEventListener('afterprint',()=>closed.forEach(d=>d.open=false));
+</script>
+</body>
+</html>

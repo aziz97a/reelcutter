@@ -28,6 +28,8 @@ into an FFmpeg process that encodes libx264 (``reframe.preset`` /
 
 from __future__ import annotations
 
+from .progress import clip_progress, report
+
 import hashlib
 import logging
 import math
@@ -274,6 +276,8 @@ def reframe_settings(cfg: Config) -> dict[str, Any]:
     model_path = (str(raw_model).strip() or None) if raw_model is not None else None
     return {
         "mode": raw_mode,
+        **({"crop_position": _as_float_setting(cfg.get("reframe.crop_position"), "reframe.crop_position", 0, 1)}
+           if raw_mode == "center_crop" and cfg.get("reframe.crop_position") is not None else {}),
         "face_detect_every": _as_int_setting(cfg.get("reframe.face_detect_every", 5), "reframe.face_detect_every", 1, 600),
         "smoothing_alpha": _as_float_setting(cfg.get("reframe.smoothing_alpha", 0.15), "reframe.smoothing_alpha", 0.0, 1.0),
         "no_face_grace_seconds": _as_float_setting(
@@ -353,6 +357,13 @@ def crop_geometry(frame_w: int, frame_h: int, out_w: int, out_h: int) -> CropGeo
         crop_h = min(int(frame_h), _even(frame_w / target))
         axis = "y"
     return CropGeometry(int(frame_w), int(frame_h), int(out_w), int(out_h), crop_w, crop_h, axis)
+
+
+def fixed_crop(g: CropGeometry, position: float) -> MotionPath:
+    """Place a fixed crop along the available horizontal or vertical travel."""
+    x = g.crop_w / 2 + (g.frame_w - g.crop_w) * position
+    y = g.crop_h / 2 + (g.frame_h - g.crop_h) * position
+    return MotionPath(g, ((0, "crop", x, y),))
 
 
 def clamp_center(cx: float, cy: float, geometry: CropGeometry) -> tuple[float, float]:
@@ -814,11 +825,14 @@ def encode_reframed(
                 current_kind = kind
                 segment_start = frame_index
             try:
-                proc.stdin.write(out_frame.tobytes())
+                # Avoid allocating a second 6 MB byte string for each 1080p frame.
+                proc.stdin.write(memoryview(np.ascontiguousarray(out_frame)).cast("B"))
             except (BrokenPipeError, OSError) as exc:
                 pipe_error = exc
                 break
             frame_index += 1
+            if duration and frame_index % 10 == 0:
+                report(frame_index, duration * fps)
         if current_kind is not None and frame_index > segment_start:
             segments.append(
                 {"start": round(segment_start / fps, 3), "end": round(frame_index / fps, 3), "kind": current_kind}
@@ -1167,6 +1181,8 @@ def reframe(
             grace_seconds=float(settings["no_face_grace_seconds"]),
             fps=float(fps),
         )
+        if "crop_position" in settings:
+            motion = fixed_crop(geometry, settings["crop_position"])
         part_path = out_path.with_name(out_path.stem + ".part" + out_path.suffix)
         try:
             encoded = encode_reframed(
@@ -1236,9 +1252,10 @@ def reframe(
         )
 
         def _run_pending(task_id: Any) -> None:
-            for item in to_run:
+            for index, item in enumerate(to_run):
                 try:
-                    _run_item(item)
+                    with clip_progress(index, len(to_run)):
+                        _run_item(item)
                 finally:
                     if task_id is not None:
                         progress.advance(task_id, 1.0)

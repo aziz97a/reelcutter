@@ -13,6 +13,8 @@ the manifest is rewritten after every clip so a crash mid-stage is resumable.
 
 from __future__ import annotations
 
+from .progress import report
+
 import logging
 import os
 from dataclasses import dataclass
@@ -524,6 +526,7 @@ def cut(
                 entries[int(plan["index"])] = entry
                 cut_count += 1
                 _write_manifest()
+                report(cut_count, len(to_cut))
                 if task_id is not None:
                     progress.advance(task_id, 1.0)
 

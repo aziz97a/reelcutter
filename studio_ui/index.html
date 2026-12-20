@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReelCutter Studio</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body>
+<header><div><strong><b>◩</b> ReelCutter</strong><small>LOCAL STUDIO</small></div>
+<nav><button id="newTab" aria-pressed="true">New batch</button><button id="editTab" aria-pressed="false">Clip editor</button></nav>
+<span id="online">Connecting…</span></header>
+<main>
+<section>
+<div id="batch"><small>01 &nbsp; / &nbsp; IMPORT</small><h1>Make reels</h1>
+<p>Choose videos or paste YouTube links. Each video runs locally, one at a time.</p>
+<label id="drop"> <b>＋</b> Choose videos <span>or drop files here</span>
+<input type="file" id="files" multiple accept="video/*"></label>
+<div id="chosen"></div>
+<label>YouTube links<textarea id="links" rows="3" placeholder="One link per line"></textarea></label>
+</div>
+<div id="editor" hidden><small>01 &nbsp; / &nbsp; FINE CUT</small><h1>Clip editor</h1>
+<label>Video<select id="projects"></select></label>
+<div id="editFields" hidden>
+<label>Approved clip<select id="clips"></select></label>
+<div class="screen"><video id="source" controls playsinline preload="metadata"></video><div id="mask" hidden></div></div>
+<p id="videoNote"></p>
+<div class="pair"><label>Start · seconds<input id="start" type="number" step=".01" min="0"></label>
+<label>End · seconds<input id="end" type="number" step=".01" min="0"></label></div>
+<div class="row"><button id="markIn">Set start</button><button id="markOut">Set end</button><button id="play">Play selection</button></div>
+<label>Clip title<input id="title" maxlength="140"></label>
+<label>Caption words</label><p>Click a word to seek and edit it. Clear it to hide it.</p>
+<div id="tokens"></div>
+</div></div>
+<hr><small>02 &nbsp; / &nbsp; STYLE</small>
+<div class="pair"><label>Framing<select id="mode"><option value="auto">Auto tracking</option><option value="face_crop">Face crop</option><option value="center_crop">Fixed crop</option><option value="blur_bg">Blur background</option></select></label>
+<label>Caption preset<select id="preset"><option value="custom">Config · classic</option><option value="neon">Neon · green</option><option value="minimal">Minimal · ice</option><option value="punch">Punch · coral</option></select></label></div>
+<label id="slider" hidden>Crop position · <output id="percent">50%</output><input type="range" min="0" max="100" value="50" id="position"></label>
+<div id="captionPanel">
+<div class="row"><label for="captionSize">Caption size · <output id="captionValue" for="captionSize">72</output></label><button id="resetCaption" type="button">Use preset size</button></div>
+<input id="captionSize" type="range" min="24" max="160" value="72">
+<div id="sample">Make <em>every</em> second count</div>
+</div>
+<div class="row"><label><input type="checkbox" id="captions" checked>Captions</label><label><input type="checkbox" id="hook">Opening title</label><label><input type="checkbox" id="fast">Fast mode</label></div>
+<div id="titlePanel" hidden>
+<div class="row"><label for="titleSize">Opening title size · <output id="sizeValue" for="titleSize">72</output></label><button id="resetSize" type="button">Use default</button></div>
+<input id="titleSize" type="range" min="24" max="160" value="72">
+<div id="titlePreview" dir="auto"></div>
+<p id="sizeHint">Approximate preview · applies only to the opening title.</p>
+</div>
+<p id="tradeoff" hidden>Up to 16 scoring candidates, less frequent face tracking and larger temporary files.</p>
+<button id="submit">Add to queue &nbsp; →</button><p id="notice" role="status"></p>
+</section>
+<aside><div class="row"><h2>Render queue</h2><small id="count"></small></div>
+<p id="upgrade" hidden>Showing stage estimates. After all jobs finish, restart Studio and refresh this page for detailed progress and title sizing.</p>
+<div id="jobs"></div></aside></main>
+<dialog><div class="row"><button id="close">Close</button><button id="editPreview">Edit reel</button></div><video id="final" controls playsinline></video><a id="save" download>Save MP4 ↓</a></dialog>
+</body></html>

@@ -14,6 +14,8 @@ Design notes:
 
 from __future__ import annotations
 
+from .progress import report
+
 import logging
 import os
 from dataclasses import dataclass
@@ -225,6 +227,7 @@ def _transcribe_with_model(
                     if target > reached:
                         progress.update(task, advance=target - reached)
                         reached = target
+                        report(reached, total)
                 else:
                     progress.advance(task, 1.0)
         return {

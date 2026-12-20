@@ -85,6 +85,7 @@ DEFAULTS: dict[str, Any] = {
         "audio_bitrate": "192k",
     },
     "reframe": {
+        "crop_position": None,
         "mode": "auto",
         "face_detect_every": 5,
         "smoothing_alpha": 0.15,
@@ -98,6 +99,7 @@ DEFAULTS: dict[str, Any] = {
         "crf": 16,
     },
     "captions": {
+        "preset": "custom",
         "enabled": True,
         "font": "Arial",
         "arabic_font": "Segoe UI",
@@ -121,6 +123,7 @@ DEFAULTS: dict[str, Any] = {
         "x264_crf": 21,
         "audio_bitrate": "128k",
         "hook_overlay": False,
+        "hook_font_size": None,
         "hook_seconds": 2.5,
         "pad_start": 0.2,
         "pad_end": 0.2,

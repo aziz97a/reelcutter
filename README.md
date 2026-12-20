@@ -4,6 +4,64 @@ Turn long YouTube videos (or local video files) into short, captioned, vertical 
 
 > The CLI exports vertical 1080x1920 reels with highlighted captions. Add `--hook-overlay` for an opening title.
 
+## Local Studio
+
+After the Windows setup below, double-click **Start Studio.cmd** or run
+`python studio.py` from the activated environment. The browser opens
+[ReelCutter Studio](http://127.0.0.1:8765). Keep the terminal open while
+jobs run. Ctrl+C in that terminal stops the server. Use `--no-browser`
+to skip opening a tab or `--config other.yaml` to use another configuration.
+The server binds only to 127.0.0.1. Change `studio.port` if needed.
+
+1. **New batch** accepts multiple local videos (up to 32 GiB each) and
+   YouTube links, one per line. Links run first. The worker auto-approves
+   the ranked selection, then cuts, reframes and exports each video in order.
+2. **Clip editor** lists approved clips from Studio and the CLI. Choose a
+   clip, seek and set start/end in source seconds. Edited cuts use the exact
+   range without padding. Choose Fixed crop and move the position slider to
+   adjust the crop along its available axis. Auto tracking remains available.
+   Click a word to seek and correct it, or clear it to remove it. Word timing
+   stays fixed. Queue the edit before switching clips to preserve your changes.
+3. **Style** offers the configured classic style, Neon, Minimal and Punch.
+   Use `captions.preset: custom`, `neon`, `minimal` or `punch` for CLI renders.
+   Presets override selected font, colour and grouping settings. Arabic uses
+   the configured Arabic font. The sample approximates the look. Preview the
+   exported MP4 for exact subtitles, tracking and title placement. Source
+   playback depends on browser codec support.
+   Enable **Opening title** in either tab to adjust **Opening title size**
+   from 24 to 160 on the 1080×1920 canvas. **Use default** restores
+   `render.hook_font_size` or the caption preset size when that setting is null.
+   With **Captions** enabled, **Caption size** adjusts spoken words independently
+   from 24 to 160. **Use preset size** clears this override.
+   Click **Edit reel** beside any completed file or inside its preview to
+   restore that version's times, corrected words and style. **Render new version**
+   saves a separate MP4. Edits use the original video and transcript, so keep
+   the source and project cache available.
+4. **Render queue** shows estimated overall progress, errors and elapsed time.
+   Each stage gets a share of the bar. Bytes or fragments, transcript timestamps,
+   scored candidates, frames and completed clips update that share. The bar can
+   pause during a long encode or jump when a cached stage finishes.
+   Cancel waiting jobs,
+   retry failed or interrupted jobs, and preview or save completed MP4s.
+   Pending jobs resume when Studio starts. Run only one Studio instance and
+   avoid simultaneous CLI pipelines on the same GPU.
+
+If **No matches** appears, none of the scored moments met the minimum.
+**Render up to 3 best without cutoff** waives that minimum for this job only,
+keeping the configured spacing and clip limit. **Retry** keeps the normal
+cutoff. An empty selection leaves existing approvals intact.
+
+Studio keeps uploaded copies, separate video caches, edited transcripts and
+queue state in `work/studio`. Each submission gets its own export folder under
+`output/studio`. Original CLI approvals and exports remain unchanged. Allow
+space for the source copies, intermediates and exports.
+
+**Fast mode** caps scoring at 16 candidates and checks faces every 10 frames
+or less often if configured. The ultrafast intermediate encoder favours speed
+over file size. Fewer candidates may miss good moments and wider sampling can
+miss quick movement. Final encoding keeps the selected quality and NVENC
+fallback. The default keeps the normal scoring budget and tracking frequency.
+
 ## Pipeline
 
 ```

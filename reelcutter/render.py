@@ -24,6 +24,8 @@ fingerprint is the reframed clip, so reframing a clip invalidates its render.
 
 from __future__ import annotations
 
+from .progress import report
+
 import logging
 import os
 from dataclasses import dataclass
@@ -541,9 +543,10 @@ def render(
         )
 
         def _run_pending(task_id: Any) -> None:
-            for item in to_render:
+            for number, item in enumerate(to_render, 1):
                 try:
                     _render_item(item)
+                    report(number, len(to_render))
                 finally:
                     if task_id is not None:
                         progress.advance(task_id, 1.0)

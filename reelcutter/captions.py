@@ -11,6 +11,27 @@ from .utils import StageError, file_signature, read_json
 
 Word = tuple[int, int, str]
 
+PRESETS = {
+    "custom": {},
+    "neon": {"font": "Arial Black", "highlight_color": "&H00B0FF63", "outline": 6},
+    "minimal": {"font": "Calibri", "font_size": 62, "words_per_line": 4,
+                "highlight_color": "&H00FFE28A", "outline": 3},
+    "punch": {"font": "Impact", "font_size": 86, "words_per_line": 2,
+              "highlight_color": "&H00845CFF", "uppercase": True},
+}
+
+
+def caption_style(cfg: Config) -> dict[str, Any]:
+    """Resolve a named preset without changing the user's configuration."""
+    style = cfg.section("captions")
+    preset = style.get("preset", "custom")
+    if preset not in PRESETS:
+        raise ValueError(f"Unknown captions.preset: {preset}")
+    resolved = {**style, **PRESETS[preset]}
+    if style.get("size_override") is not None:
+        resolved["font_size"] = style["size_override"]
+    return resolved
+
 
 def ass_time(seconds: float) -> str:
     """Round once before splitting to carry centiseconds across minutes."""
@@ -38,7 +59,7 @@ def _lines(words: list[Word], count: int, limit: int) -> Iterator[list[Word]]:
 def build_ass(segments: list[dict], start: float, end: float, cfg: Config,
               title: str = "") -> str:
     """Build a fixed design canvas, scaled by libass to the actual video."""
-    c = cfg.section("captions")
+    c = caption_style(cfg)
     for key in ("primary_color", "highlight_color", "outline_color"):
         if not re.fullmatch(r"&H[0-9A-Fa-f]{8}", str(c[key])):
             raise ValueError(f"captions.{key} must use &HAABBGGRR")
@@ -84,6 +105,8 @@ def build_ass(segments: list[dict], start: float, end: float, cfg: Config,
 
     color = c["highlight_color"]
     mark = rf"{{\1c&H{color[4:]}&\1a&H{color[2:4]}&}}"
+    if c.get("preset") == "punch":
+        mark += r"{\u1}"
     words.sort(key=lambda w: w[0])
     for i in range(len(words) - 1):
         a, b, text = words[i]
@@ -100,7 +123,11 @@ def build_ass(segments: list[dict], start: float, end: float, cfg: Config,
         seconds = float(cfg.get("render.hook_seconds"))
         if not math.isfinite(seconds) or seconds < 0.01:
             raise ValueError("render.hook_seconds must be at least 0.01")
-        event(0, min(duration, round(seconds * 100)), r"{\an8}" + _plain(title), margin=100)
+        size = cfg.get("render.hook_font_size")
+        if size is not None and (type(size) is not int or not 24 <= size <= 160):
+            raise ValueError("render.hook_font_size must be an integer from 24 to 160")
+        tag = r"{\an8}" if size is None else rf"{{\an8\fs{size}}}"
+        event(0, min(duration, round(seconds * 100)), tag + _plain(title), margin=100)
     return "\n".join(rows) + "\n"
 
 

@@ -1,6 +1,9 @@
 # ReelCutter configuration.
-# Every value can be overridden with CLI flags (see `python main.py --help`).
+# Use --config for an extra YAML layer or CLI flags for common settings.
 # Paths may be absolute or relative to the project root (the folder of main.py).
+
+studio:
+  port: 8765
 
 paths:
   work_dir: work            # per-video cache: work/<video_id>/
@@ -66,6 +69,7 @@ cut:
   audio_bitrate: 192k
 
 reframe:
+  crop_position: null          # center_crop only, 0 = left/top, 1 = right/bottom
   mode: auto                   # auto | face_crop | center_crop | blur_bg
   face_detect_every: 5         # run face detection on every Nth frame
   smoothing_alpha: 0.15        # EMA smoothing of the crop center (lower = smoother)
@@ -79,6 +83,7 @@ reframe:
   crf: 16                      # intermediate quality (same idea as cut.crf)
 
 captions:
+  preset: custom               # custom | neon | minimal | punch
   enabled: true                # set to false or use --no-captions to disable burned-in captions
   font: Arial                  # Latin font
   arabic_font: Segoe UI        # font used for Arabic (must support Arabic shaping)
@@ -103,5 +108,6 @@ render:
   audio_bitrate: 128k
   hook_overlay: false          # burn the clip title into the first 2.5 seconds
   hook_seconds: 2.5
+  hook_font_size: null         # 24–160 on a 1080x1920 canvas, null follows caption size
   pad_start: 0.2               # extra seconds cut before the clip start
   pad_end: 0.2                 # extra seconds cut after the clip end

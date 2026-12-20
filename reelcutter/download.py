@@ -14,6 +14,8 @@ Cache layout for a video::
 
 from __future__ import annotations
 
+from .progress import report
+
 import hashlib
 import logging
 import re
@@ -233,6 +235,10 @@ def _make_progress_hook(logger: logging.Logger, title: str) -> Callable[[dict[st
         if status == "downloading":
             total = data.get("total_bytes") or data.get("total_bytes_estimate")
             done = data.get("downloaded_bytes") or 0
+            if data.get("fragment_count") and data.get("fragment_index"):
+                report(data["fragment_index"], data["fragment_count"])
+            elif total:
+                report(done, float(total))
             if not total:
                 if not state["announced"]:
                     state["announced"] = True
